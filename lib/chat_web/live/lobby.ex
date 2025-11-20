@@ -4,10 +4,14 @@ defmodule ChatWeb.Live.Lobby do
   alias Chat.Lobby
 
   @impl Phoenix.LiveView
-  def mount(_params, _session, socket) do
-    rooms = Lobby.join()
+  def mount(_params, session, socket) do
+    socket =
+      socket
+      |> assign_new(:user, fn -> session["user"] end)
+      |> assign(rooms: Lobby.join())
+      |> assign(room_name: "")
 
-    {:ok, assign(socket, rooms: rooms, room_name: "")}
+    {:ok, socket}
   end
 
   @impl Phoenix.LiveView
@@ -32,7 +36,7 @@ defmodule ChatWeb.Live.Lobby do
   @impl Phoenix.LiveView
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash}>
+    <Layouts.app flash={@flash} user={@user}>
       <div id="lobby-container">
         <.header>
           <h1 class="text-2xl font-bold">Lobby</h1>
@@ -43,17 +47,15 @@ defmodule ChatWeb.Live.Lobby do
           phx-submit="create_room"
           phx-change="validate_room_name"
           class="my-4"
+          autocomplete="off"
         >
           <.input field={f[:room_name]} placeholder="Room name" />
           <.button type="submit">Create Room</.button>
         </.form>
-        <ul class="list-none p-0 m-0 flex flex-col gap-3">
-          <li
-            :for={room <- @rooms}
-            class="px-4 py-4 bg-base-100 border border-base-300 rounded-lg text-base-content text-base transition-all duration-200 cursor-default hover:bg-base-200 hover:border-primary hover:translate-x-1 hover:shadow-sm"
-          >
+        <ul class="list-none p-0 m-0 flex flex-col gap-3 max-w-sm">
+          <.button :for={room <- @rooms} navigate={~p"/rooms/#{room}"}>
             {room}
-          </li>
+          </.button>
         </ul>
       </div>
     </Layouts.app>

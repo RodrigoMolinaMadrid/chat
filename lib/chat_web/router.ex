@@ -1,6 +1,12 @@
 defmodule ChatWeb.Router do
   use ChatWeb, :router
 
+  alias ChatWeb.Plugs.Auth
+
+  pipeline :auth do
+    plug Auth
+  end
+
   pipeline :browser do
     plug :accepts, ["html"]
     plug :fetch_session
@@ -17,7 +23,16 @@ defmodule ChatWeb.Router do
   scope "/", ChatWeb do
     pipe_through :browser
 
-    live "/", Live.Lobby, :index
+    get "/login", AuthController, :login
+    post "/login", AuthController, :login_post
+    delete "/logout", AuthController, :logout
+
+    scope "/", Live do
+      pipe_through :auth
+
+      live "/", Lobby, :index
+      live "/rooms/:room_name", Room, :index
+    end
   end
 
   # Other scopes may use custom stacks.

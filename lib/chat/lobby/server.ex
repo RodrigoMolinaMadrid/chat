@@ -52,6 +52,7 @@ defmodule Chat.Lobby.Server do
 
   @spec broadcast_new_room(state()) :: :ok
   defp broadcast_new_room(%{rooms: []}), do: :ok
+
   defp broadcast_new_room(%{subscribers: subscribers, rooms: [room_name | _]}) do
     Enum.each(subscribers, &send(&1, {:new_room, room_name}))
   end
