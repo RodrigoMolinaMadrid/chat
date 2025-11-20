@@ -1,0 +1,18 @@
+<Layouts.app flash={@flash}>
+  <div id="login-container">
+    <.header>
+      <h1 class="text-2xl font-bold">Login</h1>
+    </.header>
+    <.form
+      :let={f}
+      for={%{"username" => ""}}
+      action={~p"/login"}
+      method="post"
+      class="my-4"
+      autocomplete="off"
+    >
+      <.input field={f[:username]} placeholder="Username" />
+      <.button type="submit">Login</.button>
+    </.form>
+  </div>
+</Layouts.app>
