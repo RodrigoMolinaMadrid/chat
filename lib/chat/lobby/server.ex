@@ -8,6 +8,8 @@ defmodule Chat.Lobby.Server do
   """
   use GenServer
 
+  alias Chat.Rooms.Server, as: RoomsServer
+
   @type state :: %{rooms: [String.t()], subscribers: MapSet.t(pid())}
 
   ## API
@@ -50,11 +52,12 @@ defmodule Chat.Lobby.Server do
     {:noreply, new_state}
   end
 
-  @spec broadcast_new_room(state()) :: :ok
-  defp broadcast_new_room(%{rooms: []}), do: :ok
+  @spec broadcast_new_room(state()) :: state()
+  defp broadcast_new_room(%{rooms: []} = state), do: state
 
-  defp broadcast_new_room(%{subscribers: subscribers, rooms: [room_name | _]}) do
+  defp broadcast_new_room(%{subscribers: subscribers, rooms: [room_name | _]} = state) do
     Enum.each(subscribers, &send(&1, {:new_room, room_name}))
+    state
   end
 
   @spec check_subscribers(state()) :: state()
@@ -69,10 +72,12 @@ defmodule Chat.Lobby.Server do
     if room_name in state.rooms do
       state
     else
+      RoomsServer.start_link(name: room_name)
+
       state
       |> Map.update!(:rooms, &[room_name | &1])
       |> check_subscribers()
-      |> tap(&broadcast_new_room(&1))
+      |> broadcast_new_room()
     end
   end
 end
