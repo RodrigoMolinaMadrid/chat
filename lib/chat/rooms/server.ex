@@ -17,6 +17,12 @@ defmodule Chat.Rooms.Server do
     GenServer.start_link(__MODULE__, [], name: {:global, name})
   end
 
+  @spec start(keyword()) :: GenServer.on_start()
+  def start(opts) do
+    name = Keyword.fetch!(opts, :name)
+    GenServer.start(__MODULE__, [], name: {:global, name})
+  end
+
   @spec join(String.t(), String.t()) :: %{users: [String.t()], messages: [message()]}
   def join(room_name, user) do
     GenServer.call({:global, room_name}, {:join, user})
