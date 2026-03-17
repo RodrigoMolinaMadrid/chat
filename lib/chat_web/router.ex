@@ -32,6 +32,7 @@ defmodule ChatWeb.Router do
 
       live "/", Lobby, :index
       live "/rooms/:room_name", Room, :index
+      live "/chat/:user_with", PrivateChat, :index
     end
   end
 
