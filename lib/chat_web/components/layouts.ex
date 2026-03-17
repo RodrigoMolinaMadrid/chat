@@ -32,6 +32,10 @@ defmodule ChatWeb.Layouts do
     default: nil,
     doc: "the current [scope](https://hexdocs.pm/phoenix/scopes.html)"
 
+  attr :full_height, :boolean,
+    default: false,
+    doc: "removes main padding and fills remaining viewport height (for chat-style layouts)"
+
   slot :inner_block, required: true
 
   def app(assigns) do
@@ -61,8 +65,8 @@ defmodule ChatWeb.Layouts do
       </div>
     </header>
 
-    <main class="px-4 py-20 sm:px-6 lg:px-8">
-      <div class="mx-auto space-y-4 px-20">
+    <main class={["px-4 sm:px-6 lg:px-8", not @full_height && "py-20"]}>
+      <div class={["mx-auto", not @full_height && "space-y-4 px-20"]}>
         {render_slot(@inner_block)}
       </div>
     </main>
