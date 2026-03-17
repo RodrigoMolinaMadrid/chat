@@ -89,10 +89,7 @@ defmodule Chat.Rooms.Server do
   @spec remove_subscriber(state(), pid()) :: state()
   defp remove_subscriber(state, pid) do
     state
-    |> Map.update!(
-      :subscribers,
-      &MapSet.reject(&1, fn {_user, p} -> p == pid or not Process.alive?(p) end)
-    )
+    |> Map.update!(:subscribers, &MapSet.reject(&1, fn {_user, p} -> p == pid end))
     |> broadcast_users()
   end
 
