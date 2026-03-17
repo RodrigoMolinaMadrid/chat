@@ -73,7 +73,7 @@ defmodule Chat.Rooms.Server do
   end
 
   @spec initial_state() :: state()
-  defp initial_state() do
+  defp initial_state do
     %{subscribers: MapSet.new(), messages: []}
   end
 

@@ -1,4 +1,6 @@
 defmodule ChatWeb.Live.PrivateChat do
+  @moduledoc "LiveView for a one-to-one private chat between two users."
+
   use ChatWeb, :live_view
 
   alias Chat.PrivateChat

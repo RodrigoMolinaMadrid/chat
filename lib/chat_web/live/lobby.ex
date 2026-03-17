@@ -1,4 +1,6 @@
 defmodule ChatWeb.Live.Lobby do
+  @moduledoc "LiveView for the lobby, showing available rooms and allowing new ones to be created."
+
   use ChatWeb, :live_view
 
   alias Chat.Lobby

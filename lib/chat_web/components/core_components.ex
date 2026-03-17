@@ -26,6 +26,7 @@ defmodule ChatWeb.CoreComponents do
       and `<.form>`, are defined there.
 
   """
+  # credo:disable-for-this-file Credo.Check.Design.AliasUsage
   use Phoenix.Component
   use Gettext, backend: ChatWeb.Gettext
 

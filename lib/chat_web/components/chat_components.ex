@@ -1,4 +1,6 @@
 defmodule ChatWeb.ChatComponents do
+  @moduledoc "Reusable UI components for the chat interface: message list, message input form, and users sidebar."
+
   use Phoenix.Component
 
   @doc """

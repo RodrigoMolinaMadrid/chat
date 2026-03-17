@@ -1,4 +1,6 @@
 defmodule ChatWeb.Live.Room do
+  @moduledoc "LiveView for a public chat room."
+
   use ChatWeb, :live_view
 
   alias Chat.Rooms

@@ -1,4 +1,5 @@
 defmodule ChatWeb.Plugs.Auth do
+  @moduledoc "Plug that enforces authentication, redirecting unauthenticated requests to the login page."
   import Plug.Conn
   import Phoenix.Controller
 
