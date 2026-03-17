@@ -27,6 +27,11 @@ defmodule ChatWeb.Live.Room do
     {:noreply, assign(socket, form: to_form(%{"message" => ""}))}
   end
 
+  def handle_event("start_private_chat", %{"user" => target_user}, socket) do
+    Rooms.notify_private_chat(socket.assigns.room_name, socket.assigns.user, target_user)
+    {:noreply, push_navigate(socket, to: ~p"/chat/#{target_user}")}
+  end
+
   @impl Phoenix.LiveView
   def handle_info({:users, users}, socket) do
     {:noreply, assign(socket, users: users)}
@@ -35,6 +40,17 @@ defmodule ChatWeb.Live.Room do
   def handle_info({:message, message}, socket) do
     message = Map.put(message, :id, System.unique_integer([:positive, :monotonic]))
     {:noreply, stream_insert(socket, :messages, message, at: 0)}
+  end
+
+  def handle_info({:private_chat_invite, from_user}, socket) do
+    notification = %{
+      id: System.unique_integer([:positive, :monotonic]),
+      type: :invite,
+      from: from_user,
+      timestamp: DateTime.utc_now()
+    }
+
+    {:noreply, stream_insert(socket, :messages, notification, at: 0)}
   end
 
   @impl Phoenix.LiveView
