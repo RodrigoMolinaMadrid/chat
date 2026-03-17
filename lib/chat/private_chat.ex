@@ -1,9 +1,9 @@
 defmodule Chat.PrivateChat do
-
   alias Chat.Rooms.Server
 
   def create(user1, user2) do
     room_name = chat_name(user1, user2)
+
     case Server.start(name: room_name) do
       {:ok, _pid} -> :ok
       {:error, {:already_started, _pid}} -> :ok

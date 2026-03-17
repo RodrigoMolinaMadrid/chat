@@ -33,6 +33,11 @@ defmodule Chat.Rooms.Server do
     GenServer.cast({:global, room_name}, {:message, from, text})
   end
 
+  @spec notify_private_chat(String.t(), String.t(), String.t()) :: :ok
+  def notify_private_chat(room_name, from_user, to_user) do
+    GenServer.cast({:global, room_name}, {:notify_private_chat, from_user, to_user})
+  end
+
   ## GenServer callbacks
 
   @impl true
@@ -50,6 +55,15 @@ defmodule Chat.Rooms.Server do
   @impl true
   def handle_cast({:message, from, text}, state) do
     {:noreply, add_message(state, from, text)}
+  end
+
+  @impl true
+  def handle_cast({:notify_private_chat, from_user, to_user}, state) do
+    state.subscribers
+    |> Enum.filter(fn {user, _pid} -> user == to_user end)
+    |> Enum.each(fn {_user, pid} -> send(pid, {:private_chat_invite, from_user}) end)
+
+    {:noreply, state}
   end
 
   @impl true

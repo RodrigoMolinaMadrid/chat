@@ -14,4 +14,9 @@ defmodule Chat.Rooms do
   def message(room_name, from, text) do
     Server.message(room_name, from, text)
   end
+
+  @spec notify_private_chat(String.t(), String.t(), String.t()) :: :ok
+  def notify_private_chat(room_name, from_user, to_user) do
+    Server.notify_private_chat(room_name, from_user, to_user)
+  end
 end
