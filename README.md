@@ -1,18 +1,43 @@
 # Chat
 
-To start your Phoenix server:
+A real-time chat application built with **Phoenix 1.8 + LiveView**. No database — all state lives in GenServer processes.
 
-* Run `mix setup` to install and setup dependencies
-* Start Phoenix endpoint with `mix phx.server` or inside IEx with `iex -S mix phx.server`
+## Features
 
-Now you can visit [`localhost:4000`](http://localhost:4000) from your browser.
+- Session-based authentication (login/logout)
+- Lobby with room list and room creation
+- Public chat rooms (multiple users)
+- Private 1:1 chats between users
 
-Ready to run in production? Please [check our deployment guides](https://hexdocs.pm/phoenix/deployment.html).
+## Architecture
 
-## Learn more
+- **Lobby** — room discovery via `Registry`; broadcasts new rooms to connected clients
+- **Rooms** — one `GenServer` per room under a `DynamicSupervisor`; tracks subscribers and message history
+- **Private chats** — reuse the same `Rooms.Server`, keyed by sorted usernames (e.g. `"alice:bob"`)
+- Dead subscribers are cleaned up via `Process.monitor/1`
 
-* Official website: https://www.phoenixframework.org/
-* Guides: https://hexdocs.pm/phoenix/overview.html
-* Docs: https://hexdocs.pm/phoenix
-* Forum: https://elixirforum.com/c/phoenix-forum
-* Source: https://github.com/phoenixframework/phoenix
+## Getting started
+
+```bash
+# Install deps and build assets
+mix setup
+
+# Start the dev server (http://localhost:4000)
+mix phx.server
+```
+
+## Running tests
+
+```bash
+mix test
+
+# Run previously failed tests
+mix test --failed
+```
+
+## Development
+
+```bash
+# Format, compile, and test
+mix precommit
+```
