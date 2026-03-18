@@ -7,10 +7,12 @@ defmodule ChatWeb.Live.Lobby do
 
   @impl Phoenix.LiveView
   def mount(_params, session, socket) do
+    rooms = if connected?(socket), do: Lobby.join(), else: Lobby.list_rooms()
+
     socket =
       socket
       |> assign_new(:user, fn -> session["user"] end)
-      |> assign(rooms: Lobby.join())
+      |> assign(rooms: rooms)
       |> assign(room_name: "")
 
     {:ok, socket}

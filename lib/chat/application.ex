@@ -11,11 +11,13 @@ defmodule Chat.Application do
       ChatWeb.Telemetry,
       {DNSCluster, query: Application.get_env(:chat, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: Chat.PubSub},
+      {Registry, keys: :unique, name: Chat.RoomRegistry},
+      {Registry, keys: :duplicate, name: Chat.PubSubRegistry},
+      {DynamicSupervisor, name: Chat.RoomSupervisor, strategy: :one_for_one},
       # Start a worker by calling: Chat.Worker.start_link(arg)
       # {Chat.Worker, arg},
       # Start to serve requests, typically the last entry
-      ChatWeb.Endpoint,
-      Chat.Lobby.Server
+      ChatWeb.Endpoint
     ]
 
     # See https://hexdocs.pm/elixir/Supervisor.html

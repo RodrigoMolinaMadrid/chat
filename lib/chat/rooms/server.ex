@@ -14,29 +14,26 @@ defmodule Chat.Rooms.Server do
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts) do
     name = Keyword.fetch!(opts, :name)
-    GenServer.start_link(__MODULE__, [], name: {:global, name})
-  end
-
-  @spec start(keyword()) :: GenServer.on_start()
-  def start(opts) do
-    name = Keyword.fetch!(opts, :name)
-    GenServer.start(__MODULE__, [], name: {:global, name})
+    GenServer.start_link(__MODULE__, [], name: via(name))
   end
 
   @spec join(String.t(), String.t()) :: %{users: [String.t()], messages: [message()]}
   def join(room_name, user) do
-    GenServer.call({:global, room_name}, {:join, user})
+    GenServer.call(via(room_name), {:join, user})
   end
 
   @spec message(String.t(), String.t(), String.t()) :: :ok
   def message(room_name, from, text) do
-    GenServer.cast({:global, room_name}, {:message, from, text})
+    GenServer.cast(via(room_name), {:message, from, text})
   end
 
   @spec notify_private_chat(String.t(), String.t(), String.t()) :: :ok
   def notify_private_chat(room_name, from_user, to_user) do
-    GenServer.cast({:global, room_name}, {:notify_private_chat, from_user, to_user})
+    GenServer.cast(via(room_name), {:notify_private_chat, from_user, to_user})
   end
+
+  @spec via(String.t()) :: {:via, Registry, {Chat.RoomRegistry, String.t()}}
+  defp via(name), do: {:via, Registry, {Chat.RoomRegistry, name}}
 
   ## GenServer callbacks
 

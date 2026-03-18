@@ -18,9 +18,9 @@ defmodule Chat.PrivateChat do
   def create(user1, user2) do
     room_name = chat_name(user1, user2)
 
-    case Server.start(name: room_name) do
+    case DynamicSupervisor.start_child(Chat.RoomSupervisor, {Server, [name: room_name]}) do
       {:ok, _pid} -> :ok
-      {:error, {:already_started, _pid}} -> :ok
+      {:error, _} -> :ok
     end
   end
 
