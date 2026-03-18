@@ -30,20 +30,20 @@ This is a **Phoenix 1.8 + LiveView** chat application with no database — state
 
 ### Business Logic Layer (`lib/chat/`)
 
-Two GenServer-based services manage all state:
+Three context modules back the application:
 
-- **`Chat.Lobby.Server`** — singleton named process. Maintains the global list of rooms and a set of subscriber PIDs. Broadcasts `:new_room` messages when rooms are created. Started in `Chat.Application`.
-- **`Chat.Rooms.Server`** — one process per room, registered globally by room name. Maintains subscriber `{username, pid}` pairs and message history. Broadcasts `:message` and `:users` messages.
-
-`Chat.Lobby` and `Chat.Rooms` are thin context modules (facades) providing the public API over these GenServers.
+- **`Chat.Lobby`** — uses two `Registry` processes (`Chat.RoomRegistry` for room discovery, `Chat.PubSubRegistry` for lobby subscriptions). `join/0` registers the caller; `create_room/1` starts a `Rooms.Server` and broadcasts `{:new_room, name}` to all registered PIDs.
+- **`Chat.Rooms`** — facade over `Chat.Rooms.Server`. One `Rooms.Server` GenServer per room, started under `Chat.RoomSupervisor` (a `DynamicSupervisor`). Maintains subscriber `{username, pid}` pairs and message history. Broadcasts `{:message, msg}` and `{:users, list}`.
+- **`Chat.PrivateChat`** — reuses `Rooms.Server` for 1:1 chats. The server name is derived deterministically from sorted usernames joined with `":"` (e.g. `"alice:bob"`). `join!/2` enforces that only the two participants can subscribe.
 
 Process liveness is tracked via `Process.monitor/1` — dead subscribers are cleaned up in `handle_info({:DOWN, ...})`.
 
 ### Web Layer (`lib/chat_web/`)
 
 - **Auth**: Session-based (no database). `ChatWeb.Plugs.Auth` checks for `:user` in session; `AuthController` handles login/logout.
-- **Router**: Protected routes live under the `:auth` pipeline. Two LiveViews: `Live.Lobby` (room list + create) and `Live.Room` (individual room — currently a skeleton).
-- **LiveViews** subscribe to GenServer broadcasts via `send/2` and receive them in `handle_info/2`.
+- **Router**: Protected routes live under the `:auth` pipeline. Three LiveViews: `Live.Lobby` (room list + create), `Live.Room` (`/rooms/:room_name`), and `Live.PrivateChat` (`/chat/:user_with`).
+- **LiveViews** subscribe to context broadcasts via `send/2` and receive them in `handle_info/2`.
+- **`ChatWeb.ChatComponents`** (`lib/chat_web/components/chat_components.ex`) — reusable UI components: `<.message_list>`, `<.message_input>`, `<.users_sidebar>`. Import these for any chat-like view.
 
 ### Key Patterns
 
