@@ -87,17 +87,23 @@ defmodule ChatWeb.Live.Room do
 
   @spec join_room(Socket.t()) :: Socket.t()
   defp join_room(socket) do
-    room_name = socket.assigns.room_name
-    user = socket.assigns.user
+    if connected?(socket) do
+      room_name = socket.assigns.room_name
+      user = socket.assigns.user
 
-    %{users: users, messages: messages} = Rooms.join(room_name, user)
+      %{users: users, messages: messages} = Rooms.join(room_name, user)
 
-    messages_with_ids =
-      Enum.map(messages, &Map.put(&1, :id, System.unique_integer([:positive, :monotonic])))
+      messages_with_ids =
+        Enum.map(messages, &Map.put(&1, :id, System.unique_integer([:positive, :monotonic])))
 
-    socket
-    |> assign(users: users)
-    |> stream(:messages, messages_with_ids)
+      socket
+      |> assign(users: users)
+      |> stream(:messages, messages_with_ids)
+    else
+      socket
+      |> assign(users: [])
+      |> stream(:messages, [])
+    end
   end
 
   @spec send_message(Socket.t(), String.t()) :: :ok

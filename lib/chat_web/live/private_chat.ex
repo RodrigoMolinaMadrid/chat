@@ -63,18 +63,21 @@ defmodule ChatWeb.Live.PrivateChat do
 
   @spec join_chat(Socket.t()) :: Socket.t()
   defp join_chat(socket) do
-    user = socket.assigns.user
-    user_with = socket.assigns.user_with
-    chat_name = PrivateChat.chat_name(user, user_with)
+    if connected?(socket) do
+      user = socket.assigns.user
+      user_with = socket.assigns.user_with
+      chat_name = PrivateChat.chat_name(user, user_with)
 
-    PrivateChat.create(user, user_with)
-    %{messages: messages} = PrivateChat.join!(chat_name, user)
+      PrivateChat.create(user, user_with)
+      %{messages: messages} = PrivateChat.join!(chat_name, user)
 
-    messages_with_ids =
-      Enum.map(messages, &Map.put(&1, :id, System.unique_integer([:positive, :monotonic])))
+      messages_with_ids =
+        Enum.map(messages, &Map.put(&1, :id, System.unique_integer([:positive, :monotonic])))
 
-    socket
-    |> stream(:messages, messages_with_ids)
+      stream(socket, :messages, messages_with_ids)
+    else
+      stream(socket, :messages, [])
+    end
   end
 
   @spec send_message(Socket.t(), String.t()) :: :ok

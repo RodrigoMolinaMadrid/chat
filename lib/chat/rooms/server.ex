@@ -7,7 +7,7 @@ defmodule Chat.Rooms.Server do
 
   @type subscriber :: {String.t(), pid()}
   @type message :: %{from: String.t(), text: String.t(), timestamp: DateTime.t()}
-  @type state :: %{subscribers: MapSet.t(subscriber()), messages: [message()]}
+  @type state :: %{subscribers: MapSet.t(), messages: [message()]}
 
   ## API
 
@@ -32,6 +32,9 @@ defmodule Chat.Rooms.Server do
     GenServer.cast(via(room_name), {:notify_private_chat, from_user, to_user})
   end
 
+  @spec get_state(String.t()) :: state()
+  def get_state(room_name), do: GenServer.call(via(room_name), :get_state)
+
   @spec via(String.t()) :: {:via, Registry, {Chat.RoomRegistry, String.t()}}
   defp via(name), do: {:via, Registry, {Chat.RoomRegistry, name}}
 
@@ -47,6 +50,10 @@ defmodule Chat.Rooms.Server do
     state = add_subscriber(state, {user, pid})
 
     {:reply, initial_response(state), state}
+  end
+
+  def handle_call(:get_state, _, state) do
+    {:reply, state, state}
   end
 
   @impl true
@@ -69,7 +76,6 @@ defmodule Chat.Rooms.Server do
     {:noreply, state}
   end
 
-  @spec initial_state() :: state()
   defp initial_state do
     %{subscribers: MapSet.new(), messages: []}
   end
